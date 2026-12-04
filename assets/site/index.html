@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>圣诞树 · 选一个开始</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090b12'/%3E%3Cpath d='M16 4l3.2 7.6L27 12.6l-5.8 5.1 1.8 8.1L16 21.4l-6.9 4.4 1.8-8.1L4.9 12.6l7.8-1z' fill='%23ffe6a3'/%3E%3C/svg%3E">
+<style>
+    @font-face{font-family:'Cinzel';font-style:normal;font-weight:400 700;font-display:swap;src:url('./vendor/fonts/cinzel.woff2') format('woff2');}
+
+    * { box-sizing: border-box; }
+
+    html, body {
+        margin: 0; min-height: 100%;
+        background: #06070c;
+        color: #e8e2d6;
+        font-family: 'Times New Roman', 'Songti SC', 'Microsoft YaHei', serif;
+    }
+
+    /* 背景：几团极淡的暖光 + 细星 */
+    body::before {
+        content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background:
+            radial-gradient(60vw 50vh at 50% 8%, rgba(255, 208, 140, 0.10), transparent 70%),
+            radial-gradient(50vw 40vh at 12% 9%, rgba(120, 150, 255, 0.06), transparent 72%),
+            radial-gradient(56vw 44vh at 88% 9%, rgba(255, 150, 190, 0.05), transparent 72%),
+            radial-gradient(80vw 60vh at 50% 100%, rgba(90, 60, 30, 0.16), transparent 75%);
+    }
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    .wrap {
+        position: relative; z-index: 1;
+        max-width: 940px; margin: 0 auto;
+        padding: 7vh 24px 10vh;
+        text-align: center;
+    }
+
+    h1 {
+        margin: 0 0 10px;
+        font-family: 'Cinzel', 'Times New Roman', serif;
+        font-weight: 400;
+        font-size: clamp(26px, 4.4vw, 44px);
+        letter-spacing: 8px;
+        background-image: linear-gradient(to bottom, #fffdf6 0%, #ffe8bd 52%, #e8b972 100%);
+        background-clip: text; -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 40px rgba(255, 226, 170, 0.28);
+    }
+    .sub {
+        margin: 0 0 4.5vh;
+        font-size: 13px; letter-spacing: 4px; color: #8d8578;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        max-width: 640px;
+        margin: 0 auto;
+    }
+    @media (max-width: 560px) {
+        .grid { grid-template-columns: 1fr; max-width: 340px; }
+    }
+
+    .card {
+        position: relative; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 20px 18px 18px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: linear-gradient(170deg, rgba(255,255,255,0.055), rgba(255,255,255,0.012) 60%);
+        cursor: pointer;
+        text-decoration: none; color: inherit;
+        transition: transform .35s cubic-bezier(.2,.8,.3,1), border-color .35s, box-shadow .35s, background .35s;
+    }
+    .card::after {
+        content: ''; position: absolute; inset: 0; border-radius: 16px; pointer-events: none;
+        background: radial-gradient(70% 55% at 50% 0%, var(--glow), transparent 72%);
+        opacity: 0; transition: opacity .35s;
+    }
+    .card:hover, .card:focus-visible {
+        transform: translateY(-6px);
+        border-color: var(--accent);
+        box-shadow: 0 18px 46px -18px var(--glow), 0 0 0 1px var(--accent) inset;
+        background: linear-gradient(170deg, rgba(255,255,255,0.085), rgba(255,255,255,0.02) 60%);
+        outline: none;
+    }
+    .card:hover::after, .card:focus-visible::after { opacity: 1; }
+
+    .art { width: 116px; height: 138px; display: block; }
+    .art circle { animation: tw 3.4s ease-in-out infinite; }
+    @keyframes tw { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+    .name {
+        margin-top: 6px;
+        font-size: 19px; letter-spacing: 4px;
+        color: var(--accent);
+        text-shadow: 0 0 22px var(--glow);
+    }
+    .sub2 { margin-top: 5px; font-size: 12px; letter-spacing: 1.5px; color: #8b8478; }
+
+    .go {
+        margin-top: 14px;
+        font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+        color: #6f6a60;
+        border-top: 1px solid rgba(255,255,255,0.07);
+        padding-top: 11px; width: 100%;
+        transition: color .3s;
+    }
+    .card:hover .go { color: var(--accent); }
+
+    .key {
+        position: absolute; top: 12px; right: 14px;
+        font: 10px/1 Consolas, monospace; letter-spacing: 0;
+        color: #4c4841; border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 4px; padding: 3px 5px;
+    }
+
+    .foot {
+        margin-top: 6vh; font-size: 12px; line-height: 2.1;
+        color: #6b665c; letter-spacing: 0.5px;
+    }
+    .foot code {
+        font-family: Consolas, monospace; font-size: 11.5px;
+        color: #a9a294; background: rgba(255,255,255,0.05);
+        padding: 2px 6px; border-radius: 4px;
+    }
+</style>
+<style>
+/* ===== 移动端适配 ===== */
+@media (max-width: 640px) {
+    .wrap { padding: 5vh 16px 8vh; }
+    h1 { letter-spacing: 3px; font-size: clamp(22px, 7.4vw, 34px); }
+    .sub { letter-spacing: 2px; margin-bottom: 3.5vh; }
+    .grid { gap: 14px; }
+    .card { padding: 16px 14px 14px; flex-direction: row; gap: 16px; text-align: left; align-items: center; }
+    .art { width: 78px; height: 96px; flex: 0 0 78px; }
+    .name { margin-top: 0; font-size: 17px; }
+    .sub2 { margin-top: 3px; }
+    .go { display: none; }
+    .key { top: 8px; right: 10px; }
+}
+</style>
+</head>
+<body>
+    <script>
+    /* file:// 守卫：直接双击 html 时，浏览器会以 CORS 拦掉 ES Module 与 WASM，
+       页面必定一片黑。与其让人猜，不如直接说明原因和正确用法。 */
+    (function () {
+        if (location.protocol !== 'file:') return;
+        var d = document.createElement('div');
+        d.id = 'file-guard';
+        d.innerHTML =
+            '<div class="fg-box">' +
+              '<div class="fg-tag">请通过网址访问</div>' +
+              '<h2>这个页面不能直接双击打开</h2>' +
+              '<p>浏览器出于安全限制，不允许从磁盘直接打开本地网页（<code>file://</code>）' +
+              '去加载 3D 模块与摄像头。<b>页面本身没有损坏。</b></p>' +
+              '<ol>' +
+                '<li><b>已经发布成网站：</b>回到网站首页，从那里的链接进入</li>' +
+                '<li><b>在本机测试：</b>打开 <code>site</code> 文件夹双击 <code>start.bat</code>，' +
+                    '再访问 <code>http://127.0.0.1:8777</code></li>' +
+              '</ol>' +
+              '<p class="fg-note">本机启动后会多一个黑色窗口，那是本地服务器，别关；看完再关掉它。</p>' +
+            '</div>';
+        var css = document.createElement('style');
+        css.textContent = ''
+            + '#file-guard{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;'
+            + 'justify-content:center;background:#08090f;padding:24px;'
+            + 'font-family:"Microsoft YaHei",system-ui,sans-serif;}'
+            + '#file-guard .fg-box{max-width:520px;padding:34px 36px;border-radius:16px;'
+            + 'border:1px solid rgba(240,200,130,.28);background:rgba(22,16,10,.92);'
+            + 'box-shadow:0 0 80px rgba(240,180,90,.10);}'
+            + '#file-guard .fg-tag{display:inline-block;font-size:11px;letter-spacing:2px;'
+            + 'color:#e0b571;border:1px solid rgba(224,181,113,.4);border-radius:999px;'
+            + 'padding:4px 10px;margin-bottom:16px;}'
+            + '#file-guard h2{margin:0 0 14px;font-size:22px;font-weight:400;'
+            + 'letter-spacing:2px;color:#f3e6cd;}'
+            + '#file-guard p{margin:0 0 16px;font-size:14px;line-height:1.9;color:#a99f8d;}'
+            + '#file-guard b{color:#e8d9bd;}'
+            + '#file-guard ol{margin:0 0 16px;padding-left:22px;font-size:14px;'
+            + 'line-height:2.1;color:#c8bda8;}'
+            + '#file-guard code{font-family:Consolas,monospace;font-size:13px;color:#f0c063;'
+            + 'background:rgba(240,192,99,.10);padding:2px 6px;border-radius:4px;}'
+            + '#file-guard .fg-note{font-size:12.5px;color:#7d7466;margin-bottom:0;}';
+        document.body.appendChild(css);
+        document.body.appendChild(d);
+    })();
+    </script>
+<canvas id="stars"></canvas>
+
+<div class="wrap">
+    <h1>Merry Christmas</h1>
+    <p class="sub">选一棵树开始 · 按数字键也可直接进入</p>
+
+    <div class="grid" id="grid"></div>
+
+    <p class="foot">
+        手势：握拳聚成树 · 张手散作星尘 · 移动手掌转视角 · 捏合抓一张照片<br>
+        没有摄像头会自动降级为鼠标点击 · <code>H</code> 隐藏界面 · <code>D</code> 显示诊断面板
+    </p>
+</div>
+
+<script>
+/* ============================================================
+   主题表 —— 以后新增配色，只在这里加一个对象即可，
+   卡片会自动生成（含配色预览小树）。
+   file   : 对应的 html 文件
+   accent : 卡片主色 / 名字颜色
+   glow   : 光晕色（rgba 或 16 进制，支持带透明度写法）
+   pal    : 小树配色 [深色骨架, 中间色, 亮色, 高光, 点缀]
+   ============================================================ */
+const THEMES = [
+    {
+        id: 'gold',
+        name: '鎏金',
+        sub: '暖金 · 富贵',
+        file: 'dream-gold.html',
+        accent: '#f0c063',
+        glow: 'rgba(240, 192, 99, 0.22)',
+        pal: ['#241606', '#7a5416', '#e0a83c', '#ffd070', '#fffdf2', '#d8352c']
+    },
+    {
+        id: 'dream',
+        name: '星夜',
+        sub: '冷绿 · 星光',
+        file: 'dream.html',
+        accent: '#7fe0a6',
+        glow: 'rgba(127, 224, 166, 0.20)',
+        pal: ['#0b2216', '#1f7a4a', '#4fbf7e', '#a8f0c4', '#fff7e2', '#c9b0ff']
+    },
+    {
+        id: 'classic',
+        name: '经典',
+        sub: '金绿红 · 珠宝感',
+        file: 'classic.html',
+        accent: '#e0bb52',
+        glow: 'rgba(224, 187, 82, 0.20)',
+        pal: ['#08190d', '#1b5c2a', '#3f8a4a', '#ffd966', '#fffbe8', '#b01818']
+    },
+    {
+        id: 'ice',
+        name: '冰雪',
+        sub: '霜白 · 冰蓝',
+        file: 'ice.html',
+        accent: '#8fd8ff',
+        glow: 'rgba(143, 216, 255, 0.20)',
+        pal: ['#061826', '#1a5378', '#5fb0d8', '#c8ecff', '#ffffff', '#6f8fd8']
+    }
+];
+
+/* ---------- 生成卡片里的小树（确定性随机，刷新不变） ---------- */
+function mulberry32(a) {
+    return function () {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+}
+
+function starPoints(cx, cy, outer, inner, n) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+        const r = (i % 2 === 0) ? outer : inner;
+        const a = -Math.PI / 2 + i * Math.PI / n;
+        pts.push((cx + Math.cos(a) * r).toFixed(1) + ',' + (cy + Math.sin(a) * r).toFixed(1));
+    }
+    return pts.join(' ');
+}
+
+function themeArt(theme, seed) {
+    const rnd = mulberry32(seed);
+    const p = theme.pal;
+    const TOP = 22, BOT = 130, CX = 58;
+    let s = '';
+
+    // 树冠：四层重叠三角，实心填充 → 才读得出"杉树"的轮廓
+    const tiers = [
+        { apex: 22, base: 60, half: 14 },
+        { apex: 46, base: 84, half: 26 },
+        { apex: 70, base: 108, half: 38 },
+        { apex: 94, base: 132, half: 48 }
+    ];
+    tiers.forEach((t, k) => {
+        const pts = `${CX},${t.apex} ${CX - t.half},${t.base} ${CX + t.half},${t.base}`;
+        s += `<polygon points="${pts}" fill="${p[1]}" fill-opacity="0.92" stroke="${p[2]}" stroke-opacity="0.45" stroke-width="0.9" stroke-linejoin="round"/>`;
+    });
+
+    // 树干
+    s += `<rect x="${CX - 5}" y="${BOT + 1}" width="10" height="11" rx="2" fill="${p[0]}"/>`;
+
+    // 光点：贴在树冠范围内，越靠边越亮（模拟表面闪光）
+    for (let i = 0; i < 120; i++) {
+        const y = TOP + rnd() * (BOT - TOP - 4);
+        const halfW = (y - TOP) / (BOT - TOP) * 50 + 3;
+        const bias = Math.pow(rnd(), 0.55);
+        const x = CX + (rnd() < 0.5 ? -1 : 1) * halfW * bias * 1.02;
+        const roll = rnd();
+        const c = roll < 0.42 ? p[2] : (roll < 0.72 ? p[3] : (roll < 0.9 ? p[4] : p[5]));
+        const r = (0.5 + rnd() * 1.1).toFixed(2);
+        const delay = (rnd() * 3.4).toFixed(2);
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" opacity="0.85" style="animation-delay:${delay}s"/>`;
+    }
+
+    // 顶端星 + 光晕
+    s += `<circle cx="${CX}" cy="15" r="13" fill="${p[3]}" opacity="0.10"/>`;
+    s += `<polygon points="${starPoints(CX, 15, 8, 3.2, 5)}" fill="${p[4]}"/>`;
+
+    return `<svg class="art" viewBox="0 0 116 150" aria-hidden="true">${s}</svg>`;
+}
+
+/* ---------- 渲染卡片 ---------- */
+const grid = document.getElementById('grid');
+THEMES.forEach((t, i) => {
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.href = t.file;
+    a.style.setProperty('--accent', t.accent);
+    a.style.setProperty('--glow', t.glow);
+    a.innerHTML =
+        `<span class="key">${i + 1}</span>` +
+        themeArt(t, 1337 + i * 977) +
+        `<div class="name">${t.name}</div>` +
+        `<div class="sub2">${t.sub}</div>` +
+        `<div class="go">进入 →</div>`;
+    grid.appendChild(a);
+});
+
+/* 数字键 1..n 直达 */
+document.addEventListener('keydown', (e) => {
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= THEMES.length) location.href = THEMES[n - 1].file;
+});
+
+/* ---------- 背景细星 ---------- */
+(function () {
+    const c = document.getElementById('stars');
+    const ctx = c.getContext('2d');
+    function draw() {
+        c.width = innerWidth; c.height = innerHeight;
+        const n = Math.round(innerWidth * innerHeight / 9000);
+        for (let i = 0; i < n; i++) {
+            const x = Math.random() * c.width;
+            const y = Math.random() * c.height * 0.92;
+            const r = Math.random() * 1.1 + 0.25;
+            const a = Math.random() * 0.5 + 0.08;
+            ctx.fillStyle = `rgba(255, 246, 228, ${a})`;
+            ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+    draw();
+    addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>
