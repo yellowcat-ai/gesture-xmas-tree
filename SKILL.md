@@ -44,10 +44,10 @@ agent_created: true
 
 ### 步骤 2：一键自动构建
 
-优先使用 `autobuild.py`，它自动识别素材类型、推断祝福语、调用构建、生成成品：
+优先使用 `autobuild.py`，它自动识别素材类型、推断祝福语、调用构建、生成成品。以下命令均在本 skill 根目录下执行：
 
 ```bash
-PYTHONUTF8=1 python "C:/Users/周/.workbuddy/skills/gesture-xmas-tree/scripts/autobuild.py" \
+PYTHONUTF8=1 python scripts/autobuild.py \
   --input "<素材文件夹或文件列表>" \
   --greeting "<祝福语，可选>" \
   --theme gold \
@@ -59,7 +59,7 @@ PYTHONUTF8=1 python "C:/Users/周/.workbuddy/skills/gesture-xmas-tree/scripts/au
 若需要精确控制，可直接调 `build.py`：
 
 ```bash
-PYTHONUTF8=1 python "C:/Users/周/.workbuddy/skills/gesture-xmas-tree/scripts/build.py" \
+PYTHONUTF8=1 python scripts/build.py \
   --theme gold --greeting "新婚快乐" \
   --photos D:/img/a.jpg D:/img/b.jpg --music D:/bgm/x.mp3 \
   --out D:/output/tree
@@ -102,3 +102,9 @@ gesture-xmas-tree/
 ## 交付说明
 
 生成的成品目录可直接打包成 zip 交付。终端用户拿到后：解压 → 双击 `start.bat` → 看到带自己照片和祝福语的圣诞树。全部资源内置，无需联网、无需安装任何软件。
+
+## 来源与许可
+
+网页模板基于开源项目 `wangxj26/starlit-christmas-tree`（Apache-2.0），本 skill 在其基础上增加了素材自动识别、祝福语推断与一键构建能力。
+
+模板内置的 three.js 与 MediaPipe 运行时各按其原始许可证分发，许可证文本随模板保留在对应目录中。
